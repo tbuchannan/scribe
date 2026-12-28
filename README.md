@@ -46,6 +46,14 @@ Career Knowledge stores roles, projects, skills and accomplishments. Sources beg
 
 The owner-provided résumé has been staged only in local data during development. Its facts require owner review. Experience mentioned in project notes but absent from that document was not invented.
 
+## Code style
+
+Run `npm run check` to check ESLint and Prettier across the repository. Lint warnings fail the check. Use `npm run lint:fix` to apply safe lint fixes and `npm run format` to format source code, tests, configuration and documentation.
+
+`npm ci` installs the Husky pre-commit hook through the `prepare` script. Before each commit, lint-staged fixes and lints staged JavaScript/TypeScript files and formats supported staged files with Prettier. Remaining lint errors block the commit. Generated files, dependency metadata and private local data are excluded from formatting.
+
+VS Code recommends the ESLint and Prettier extensions and enables formatting and lint fixes on save. Other editors can use `.editorconfig` and `.prettierrc.json`. GitHub Actions runs `npm run check` on every push and pull request, including changes made without the local hooks.
+
 ## Verify
 
 Create a separate database whose name ends in `_test` and set `TEST_DATABASE_URL`. For Compose:
@@ -55,7 +63,7 @@ Create a separate database whose name ends in `_test` and set `TEST_DATABASE_URL
 Integration tests apply migrations automatically. **Tests truncate that test database.** They reject non-loopback targets and database names without the `_test` suffix; never put your primary data there. Browser tests use that same dedicated test database and port 3100, so run integration/browser suites sequentially.
 
 - `npm run typecheck`
-- `npm run lint`
+- `npm run check` — ESLint and Prettier
 - `npm test` — unit and real-PostgreSQL integration tests
 - `npx playwright install chromium` — one-time browser setup
 - `npm run test:e2e` — browser workflows, desktop/mobile screenshots

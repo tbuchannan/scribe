@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, FileText, Check, Sprout } from "lucide-react";
+
 export default function Home() {
   return (
     <>

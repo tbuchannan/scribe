@@ -37,14 +37,14 @@ Status: proposed execution plan, 2026-12-27. P1 has not been implemented. This d
 
 The roadmap makes P0 a dependency. No P0 contract files or acceptance record currently exist. Task 1 prepares the required decisions before dependent code; do not interpret “P1” as permission to silently skip those decisions.
 
-| Gate | Required record before proceeding | Proposed basis, subject to explicit acceptance |
-| --- | --- | --- |
-| D1 | Local runtime/package versions and topology | Windows owner environment; host Next.js plus loopback-only Compose database; package manager selected once and locked. |
-| D2–D4 | Lifecycle and relationship/delete matrix | Historical content is immutable; deleting current career sources removes current eligibility without deleting snapshot text. Future application/answer version identities must be designed before adding their tables. |
-| D5 | Verification/provenance/shareability policy | Every newly created/imported source starts unverified and local-only. Verification and permission to send externally are separate explicit actions. Any content change creates a new unverified version. |
-| D6 | Master résumé section and stable-ID contract | Typed contact/experience/skills/education/projects and an explicit decision for custom sections. User may edit all master content; future AI permissions are narrower. |
-| D15 | Backup envelope and preservation boundary | Versioned logical data and immutable content; secrets excluded; vectors/template assets/usage added by their owning phases, without losing restore compatibility. |
-| D16 | P1 verification dataset and local UX targets | Representative synthetic data plus the owner's reviewed candidate data; agree scale/latency targets before calling performance acceptable. |
+| Gate  | Required record before proceeding            | Proposed basis, subject to explicit acceptance                                                                                                                                                                         |
+| ----- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1    | Local runtime/package versions and topology  | Windows owner environment; host Next.js plus loopback-only Compose database; package manager selected once and locked.                                                                                                 |
+| D2–D4 | Lifecycle and relationship/delete matrix     | Historical content is immutable; deleting current career sources removes current eligibility without deleting snapshot text. Future application/answer version identities must be designed before adding their tables. |
+| D5    | Verification/provenance/shareability policy  | Every newly created/imported source starts unverified and local-only. Verification and permission to send externally are separate explicit actions. Any content change creates a new unverified version.               |
+| D6    | Master résumé section and stable-ID contract | Typed contact/experience/skills/education/projects and an explicit decision for custom sections. User may edit all master content; future AI permissions are narrower.                                                 |
+| D15   | Backup envelope and preservation boundary    | Versioned logical data and immutable content; secrets excluded; vectors/template assets/usage added by their owning phases, without losing restore compatibility.                                                      |
+| D16   | P1 verification dataset and local UX targets | Representative synthetic data plus the owner's reviewed candidate data; agree scale/latency targets before calling performance acceptable.                                                                             |
 
 Routine technical choices may be resolved by the implementer within the authorized implementation scope. Product choices affecting history, deletion or external sharing must be recorded for owner review; no elapsed-time assumption counts as acceptance. Independent setup research can continue while those decisions are pending.
 
@@ -54,20 +54,20 @@ P1 delivers master résumé editing, career CRUD and local candidate review. App
 
 Paths below are implementation targets, not files already present. Task 1 records any deliberate naming change once so later tasks use the same contract.
 
-| Files | Responsibility |
-| --- | --- |
-| `docs/contracts/p1-foundation.md`, `docs/contracts/data-lifecycle.md`, `docs/contracts/backup-envelope.md` | Accepted P1 contracts, relationship/state examples, and version compatibility boundaries. |
-| `docs/adr/0005-local-runtime-and-development-workflow.md`, `docs/adr/0006-source-verification-and-content-versions.md` | Consequential new runtime/privacy/versioning decisions with status/context/consequences. |
-| `package.json`, selected lockfile, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `components.json` | App/toolchain setup and reproducible checks, using the selected supported versions. |
-| `.gitignore`, `.env.example`, `compose.yaml`, `drizzle.config.ts` | Secret/data exclusions, non-secret local configuration, loopback DB and migrations. |
-| `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `src/app/providers.tsx`, `src/components/app-navigation.tsx` | Accessible app shell, feature navigation and client query provider. |
-| `src/server/config.ts`, `src/server/db/client.ts`, `src/server/db/schema.ts`, `drizzle/` | Server-only configuration, DB connection, tables/constraints and forward migrations. |
-| `src/features/career/schema.ts`, `src/features/resume/schema.ts`, `src/features/content/contracts.ts` | Shared validation and domain types independent of the database/provider. |
-| `src/server/content/service.ts`, `src/server/career/service.ts`, `src/server/resume/service.ts` | Transactional versioning, career mutations, master mutations and external-context eligibility. |
-| `src/app/api/career/route.ts`, `src/app/api/career/[id]/route.ts`, `src/app/api/career/[id]/verification/route.ts`, `src/app/api/master-resume/route.ts` | Thin JSON endpoints with validation, origin checks and consistent errors. |
-| `src/app/career/page.tsx`, `src/features/career/editor.tsx`, `src/app/master-resume/page.tsx`, `src/features/resume/editor.tsx` | Career and structured résumé editors, verification/shareability controls and save state. |
-| `docs/local-data/README.md` | Instructions pointing to an ignored local candidate-data directory; contains no actual personal data. |
-| `vitest.config.ts`, `playwright.config.ts`, `tests/unit/`, `tests/integration/`, `tests/e2e/`, `tests/fixtures/` | Domain validation, real-DB tests, browser workflows and synthetic fixtures. |
+| Files                                                                                                                                                    | Responsibility                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `docs/contracts/p1-foundation.md`, `docs/contracts/data-lifecycle.md`, `docs/contracts/backup-envelope.md`                                               | Accepted P1 contracts, relationship/state examples, and version compatibility boundaries.             |
+| `docs/adr/0005-local-runtime-and-development-workflow.md`, `docs/adr/0006-source-verification-and-content-versions.md`                                   | Consequential new runtime/privacy/versioning decisions with status/context/consequences.              |
+| `package.json`, selected lockfile, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `components.json`                       | App/toolchain setup and reproducible checks, using the selected supported versions.                   |
+| `.gitignore`, `.env.example`, `compose.yaml`, `drizzle.config.ts`                                                                                        | Secret/data exclusions, non-secret local configuration, loopback DB and migrations.                   |
+| `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `src/app/providers.tsx`, `src/components/app-navigation.tsx`                            | Accessible app shell, feature navigation and client query provider.                                   |
+| `src/server/config.ts`, `src/server/db/client.ts`, `src/server/db/schema.ts`, `drizzle/`                                                                 | Server-only configuration, DB connection, tables/constraints and forward migrations.                  |
+| `src/features/career/schema.ts`, `src/features/resume/schema.ts`, `src/features/content/contracts.ts`                                                    | Shared validation and domain types independent of the database/provider.                              |
+| `src/server/content/service.ts`, `src/server/career/service.ts`, `src/server/resume/service.ts`                                                          | Transactional versioning, career mutations, master mutations and external-context eligibility.        |
+| `src/app/api/career/route.ts`, `src/app/api/career/[id]/route.ts`, `src/app/api/career/[id]/verification/route.ts`, `src/app/api/master-resume/route.ts` | Thin JSON endpoints with validation, origin checks and consistent errors.                             |
+| `src/app/career/page.tsx`, `src/features/career/editor.tsx`, `src/app/master-resume/page.tsx`, `src/features/resume/editor.tsx`                          | Career and structured résumé editors, verification/shareability controls and save state.              |
+| `docs/local-data/README.md`                                                                                                                              | Instructions pointing to an ignored local candidate-data directory; contains no actual personal data. |
+| `vitest.config.ts`, `playwright.config.ts`, `tests/unit/`, `tests/integration/`, `tests/e2e/`, `tests/fixtures/`                                         | Domain validation, real-DB tests, browser workflows and synthetic fixtures.                           |
 
 ## P1 domain and interface contract
 

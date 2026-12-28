@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { config } from "dotenv";
+
 config({ path: ".env", quiet: true });
 
 export default defineConfig({
