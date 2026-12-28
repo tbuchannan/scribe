@@ -15,6 +15,20 @@
       "when": 1798438490147,
       "tag": "0001_chilly_famine",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798449368340,
+      "tag": "0002_superb_boom_boom",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798449602762,
+      "tag": "0003_powerful_bastion",
+      "breakpoints": true
     }
   ]
 }

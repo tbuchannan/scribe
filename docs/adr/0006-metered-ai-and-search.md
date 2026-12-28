@@ -1,0 +1,29 @@
+# ADR 0006: Metered AI attempts and exact embedding identity
+
+Status: accepted implementation defaults for P3, 2026-12-28. Owner selected OpenAI and delegated the low-cost model choice. Semantic answer relevance remains a P3/P5 evaluation gate.
+
+## Context and decision
+
+Every billable operation must have a durable budget reservation before its only network dispatch. Use one server-only gateway with OpenAI Responses and embeddings adapters; no automatic retry, tools, remote storage or background generation. Generation defaults to GPT-6 Luna; embedding defaults to text-embedding-3-small with 1536 dimensions. Model access depends on the owner's API account and was not tested with a live key.
+
+The versioned 2026-12-28 rate card uses USD micro-units, upward rounding, conservative UTF-8 byte token bounds and generation framing allowance, and cache-write input pricing without cache discounts. Requests are capped at 24,000 UTF-8 input bytes / 4,096 output tokens for generation, and 8,000 input bytes for embeddings (below the provider's 8,192-token single-input limit). Model and rate metadata are fixed server-side; unpriced models are rejected. Standard/default service only. No paid smoke call occurred.
+
+The singleton settings row serializes admission against this UTC calendar month's recorded cost and all outstanding holds. Book known cost to the attempt's admission month; this is an application estimate ledger, not a reproduction of the provider's billing calendar. Default $10/month. Disabling AI or lowering the limit does not remove holds. A rate/bound overrun records the known cost and disables new paid requests.
+
+Operation IDs are unique and dispatch once. Retries require a new UUID and reserve separately. A definitive pre-execution HTTP rejection releases cost at zero; known usage on success, malformed output or error is recorded. Unknown failures, aborts after dispatch, interrupted responses and process crashes retain the reservation. Recovery after two minutes cancels only never-dispatched reservations and marks dispatched attempts uncertain, never replays them. Provider timeout is one minute. Reconcile uncertain costs only after checking completed provider billing. Original reservation and rate remain stored.
+
+Embedding preprocessing v1 converts CRLF/CR to LF and trims outer whitespace. SHA-256 identity includes exact processed text, model, dimensions and preprocessing version. Cache entries have pending/current/failed states and an operation owner. Unchanged current cache entries work with AI disabled. Failed/expired pending entries require an explicit new attempt; no automatic retry. A late response cannot replace a newer owner. JSON vectors preserve portable backups; compatible vectors are cast into pgvector for exact cosine comparison at query time. No approximate index is justified yet.
+
+Career candidates are rebuilt from current verified/shareable undeleted source versions, with descriptive-field allowlisting; edits, deletion and permission changes synchronously change candidate eligibility even while old embeddings finish. A share lock rechecks the exact source revision and permissions at the durable dispatch transition, ordering dispatch against permission changes. Revocation before that transition cancels the reservation without a provider call; revocation after dispatch cannot recall text already in flight. Historical source vectors can remain cached but cannot match current candidates. Generation prompts and job-description redaction remain P4/P5 responsibilities; P3 exposes no generic public generation endpoint.
+
+Approved answer candidates use immutable approved question text. Draft query caches alone do not create corpus membership. Hiding an approved answer excludes it from both text and vector retrieval without changing immutable approval/submission history. Approval itself makes no paid call and reuses an exact compatible existing embedding. Edited draft questions cannot rewrite approved history. Results deduplicate by exact embedded question identity.
+
+There is no invented similarity cutoff. The synthetic fixture in `tests/fixtures/retrieval-evaluation.json` needs owner review, representative questions and metered evaluation on a pgvector-enabled database. Until a measured cutoff is accepted, semantic answer search reports unavailable and manual approved-only text search remains available. Numerical vector fixtures validate ranking mechanics only, not semantic quality.
+
+## Consequences and evidence
+
+Conservative estimates can temporarily block otherwise affordable calls; unknown charges require deliberate reconciliation. An API key plus `AI_ENABLED=true` plus saved enablement are required for live calls. Explicit payload previews and external-sharing confirmation precede embedding requests; normal saves/imports never send text. Keys remain local; usage rows contain metadata only, no prompt/result bodies or provider errors.
+
+Tests cover competing admissions, duplicate operations, known/unknown usage, cancellation, rollover, lowered budgets, restart recovery, exact cache reuse, failed refresh, in-flight deletion, permissions and historical approvals. Native PostgreSQL verification covers these relational contracts. This host has no pgvector/Docker; exact vector ranking is implemented but its extension-backed branch still requires verification. No fake fallback is presented as real semantic search.
+
+Sources checked 2026-12-28: [pricing](https://developers.openai.com/api/docs/pricing), [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), [embedding model](https://developers.openai.com/api/docs/models/text-embedding-3-small), [embedding API](https://developers.openai.com/api/reference/resources/embeddings/methods/create), [Responses](https://developers.openai.com/api/docs/guides/text).

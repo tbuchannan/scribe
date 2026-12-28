@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "status": "pending-owner-review-and-metered-evaluation",
+  "productionMinimumScore": null,
+  "qualityTarget": "No unrelated or context-dependent false-friend results; report precision and relevant paraphrase coverage before choosing a cutoff.",
+  "questions": [
+    {
+      "id": "reliability",
+      "text": "Describe how you improved service reliability.",
+      "answer": "I isolated failures in a synthetic demonstration service."
+    },
+    {
+      "id": "collaboration",
+      "text": "Tell us about collaborating with a teammate.",
+      "answer": "I paired on a synthetic debugging exercise and documented our findings."
+    },
+    {
+      "id": "motivation-example",
+      "text": "Why do you want to work at Example Company?",
+      "answer": "This synthetic answer is specific to Example Company."
+    }
+  ],
+  "queries": [
+    {
+      "text": "How did you make a system more dependable?",
+      "relevantIds": ["reliability"],
+      "forbiddenIds": ["collaboration", "motivation-example"]
+    },
+    {
+      "text": "Give an example of working effectively with a colleague.",
+      "relevantIds": ["collaboration"],
+      "forbiddenIds": ["reliability", "motivation-example"]
+    },
+    {
+      "text": "What salary range do you expect?",
+      "relevantIds": [],
+      "forbiddenIds": ["reliability", "collaboration", "motivation-example"]
+    },
+    {
+      "text": "Why do you want to work at Different Company?",
+      "relevantIds": [],
+      "forbiddenIds": ["motivation-example"],
+      "note": "High question similarity cannot establish suitability across employers."
+    }
+  ],
+  "notes": "Synthetic examples are test data, never verified career facts. Owner review must add representative real questions and approve a measured quality target. No arbitrary cutoff is enabled. Evaluate with one model/dimension/preprocessing identity, approved-only eligibility, at most three deduplicated question groups, and the same metered gateway. Live evaluation requires explicit opt-in."
+}
