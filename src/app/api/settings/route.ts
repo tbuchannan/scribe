@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getUsageStore, liveAiReady } from "@/server/ai/runtime";
 import { rates } from "@/server/ai/policy";
 import { assertLocalMutation, handle, parseJsonBody } from "@/server/http";
+
 export const dynamic = "force-dynamic";
 export async function GET() {
   return handle(async () => {

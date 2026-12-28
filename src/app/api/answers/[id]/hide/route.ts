@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getSearchStore } from "@/server/ai/runtime";
 import { assertLocalMutation, handle, parseJsonBody } from "@/server/http";
+
 export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> },

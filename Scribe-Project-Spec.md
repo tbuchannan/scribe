@@ -41,13 +41,13 @@ No automated job applications, scraping, browser extension, multi-user accounts,
 6. Save current work as a draft; on finalization save approved content as a snapshot with chosen template. Do not mutate the master résumé.
 7. Render the live preview and generate a selectable-text PDF using the same template. Ensure one-page output; flag overflow for user correction instead of dropping content silently.
 
-| Section | AI tailoring permissions |
-| --- | --- |
-| Experience bullets | Rewrite, replace, reorder |
-| Skills | Select relevant existing skills and reorder |
-| Projects | Reorder and rewrite descriptions |
-| Employment titles/dates, education, contact info | Read-only |
-| Layout | User-controlled template, read-only to AI |
+| Section                                          | AI tailoring permissions                    |
+| ------------------------------------------------ | ------------------------------------------- |
+| Experience bullets                               | Rewrite, replace, reorder                   |
+| Skills                                           | Select relevant existing skills and reorder |
+| Projects                                         | Reorder and rewrite descriptions            |
+| Employment titles/dates, education, contact info | Read-only                                   |
+| Layout                                           | User-controlled template, read-only to AI   |
 
 Templates: Classic (traditional single column), Modern (two-column), Compact (dense single column). Switching templates requires no AI calls. Store template identity with historical snapshots; preserve historical template rendering if templates evolve. Source references and review notes must not appear in the PDF.
 
@@ -76,18 +76,18 @@ Within an application, résumé tailoring and questions share one workspace. Eac
 
 See [GLOSSARY.md](GLOSSARY.md). Logical records (implementation-level schema still to be finalized during development):
 
-| Record | Key information |
-| --- | --- |
-| Application | ID, company, position, job description, creation date, status, current draft/finalized résumé |
-| Master Résumé | Structured contact, experience, skills, education, projects, stable content identifiers |
-| Finalized Résumé | Application reference, approved content snapshot, template identifier/version, finalization date |
-| Career Knowledge Base | Roles, projects, skills and accomplishments, source facts |
-| Accomplishment | Role/employer, title, situation/problem, personal contribution, technical decisions, outcome, technologies, themes, search embedding metadata |
-| Application Question | Optional application reference, text, constraints, search embedding/model |
-| Draft Answer | Question reference, current text, draft state |
-| Approved Answer | Question reference, approved text, approval date, optional source answer/variant reference |
-| AI Usage Record | Operation ID, purpose, provider/model, input/output tokens, estimated cost, duration, status |
-| Settings | Selected generative model, retrieval limits, budget, defaults |
+| Record                | Key information                                                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application           | ID, company, position, job description, creation date, status, current draft/finalized résumé                                                 |
+| Master Résumé         | Structured contact, experience, skills, education, projects, stable content identifiers                                                       |
+| Finalized Résumé      | Application reference, approved content snapshot, template identifier/version, finalization date                                              |
+| Career Knowledge Base | Roles, projects, skills and accomplishments, source facts                                                                                     |
+| Accomplishment        | Role/employer, title, situation/problem, personal contribution, technical decisions, outcome, technologies, themes, search embedding metadata |
+| Application Question  | Optional application reference, text, constraints, search embedding/model                                                                     |
+| Draft Answer          | Question reference, current text, draft state                                                                                                 |
+| Approved Answer       | Question reference, approved text, approval date, optional source answer/variant reference                                                    |
+| AI Usage Record       | Operation ID, purpose, provider/model, input/output tokens, estimated cost, duration, status                                                  |
+| Settings              | Selected generative model, retrieval limits, budget, defaults                                                                                 |
 
 Use relational records for queryable relationships and structured JSON for résumé content snapshots. Drafts and approvals have separate semantics; historical material retains its own text even after source content changes. Allow more than one variant of an answer, without overwriting the original.
 

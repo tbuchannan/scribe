@@ -1,0 +1,21 @@
+# Generated files and dependency metadata
+node_modules/
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+package-lock.json
+drizzle/meta/
+AGENTS.md
+
+# Private local data and alternate workspaces
+.env*
+.local/
+.superpowers/
+.worktrees/
+.husky/_/
+*.tsbuildinfo
+*.log

@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import type { ApprovedView } from "@/server/applications/store";
 import { Button } from "@/components/ui/button";
 import { EmbeddingAction } from "@/features/usage/embedding-action";
+
 export function AnswerBank() {
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState("");
