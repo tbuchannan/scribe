@@ -1,6 +1,6 @@
 # Scribe
 
-A private, local career workspace. P1 implements structured master résumé editing, career knowledge CRUD, fact verification, explicit AI-sharing permissions, immutable source versions and optimistic concurrency. Application workflows, AI requests, templates/PDF and backup/restore are later phases.
+A private, local career workspace. P1 implements structured master résumé editing, career knowledge CRUD, fact verification, explicit AI-sharing permissions, immutable source versions and optimistic concurrency. P2 adds applications, independently autosaved résumé/question drafts, standalone preparation, manual approvals and immutable submission history. AI requests, semantic search, templates/PDF and backup/restore remain later phases.
 
 ## Run locally
 
@@ -18,7 +18,11 @@ This implementation session used an isolated native PostgreSQL 15 instance on po
 
 ## Use the workspace
 
-Master Résumé supports contact details and ordered experience, skills, education, project and custom sections. Sections, items and bullets retain stable IDs when moved. Use **Save master résumé**; P1 warns about unsaved navigation but does not yet autosave. Server conflicts preserve your typed input and offer an explicit reload of the saved version.
+Master Résumé supports contact details and ordered experience, skills, education, project and custom sections. Sections, items and bullets retain stable IDs when moved. P2 autosaves after 600ms of inactivity; explicit Save is also available. Server conflicts preserve your typed input and offer an explicit reload of the saved version. Failed saves stop automatic retries until you deliberately retry; unresolved drafts warn before navigation.
+
+Applications require company, position and a pasted job description. Normalized duplicate matches offer reopening or creating a distinct record. Each application starts with an independent copy of the saved master. Metadata, résumé and each question have separate revision guards and save states. Draft → Submitted/Archived and Submitted → Draft/Archived are supported; Archived must reopen as Draft. Marking Submitted flushes workspace drafts before recording immutable preparation history. External submission remains manual. Reopening does not change prior history.
+
+Standalone questions need no application or job description. Questions and answer drafts save independently. Manual approval preserves the exact question/constraints/answer version, checks optional word/character/sentence limits, and adds it to the local Answer Bank; later edits preserve earlier approvals. Search/copy remains local and free. Optional limits use whitespace-separated words, Unicode code points and nonempty sentence segments separated by `.?!`. No similarity retrieval or AI generation is connected yet.
 
 Career Knowledge stores roles, projects, skills and accomplishments. Sources begin **Unverified / Local only**. Review the full facts, verify the exact saved revision, then separately allow AI sharing. Editing factual content creates an immutable version and resets both permissions. Deletion removes active eligibility while preserving history; roles/projects with active accomplishments must have those accomplishments reassigned or removed first. Local-only facts remain fully editable.
 

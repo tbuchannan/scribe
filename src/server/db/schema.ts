@@ -1,6 +1,7 @@
 import { pgTable, uuid, text, integer, boolean, timestamp, jsonb, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { CareerContent, MasterResumeContent, SnapshotInput } from "@/features/content/schema";
+import type { ApplicationStatus, QuestionInput, SubmissionContent } from "@/features/applications/schema";
 
 export const careerSources = pgTable("career_sources", {
   id: uuid().primaryKey(), kind: text().notNull(), parentId: uuid("parent_id"),
@@ -24,4 +25,27 @@ export const masterResumes = pgTable("master_resumes", {
 export const contentSnapshots = pgTable("content_snapshots", {
   id: uuid().primaryKey(), content: jsonb().$type<SnapshotInput>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const applications = pgTable("applications", {
+  id: uuid().primaryKey(), company: text().notNull(), position: text().notNull(), jobDescription: text("job_description").notNull(),
+  duplicateKey: text("duplicate_key").notNull(), status: text().$type<ApplicationStatus>().notNull().default("Draft"),
+  revision: integer().notNull().default(1), resumeRevision: integer("resume_revision").notNull().default(1),
+  resumeDraft: jsonb("resume_draft").$type<MasterResumeContent>().notNull(), masterRevision: integer("master_revision").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [check("application_status_valid", sql`${table.status} IN ('Draft', 'Submitted', 'Archived')`), check("application_revisions_positive", sql`${table.revision} > 0 AND ${table.resumeRevision} > 0`)]);
+export const applicationQuestions = pgTable("application_questions", {
+  id: uuid().primaryKey(), applicationId: uuid("application_id").references(() => applications.id),
+  text: text().notNull().default(""), answer: text().notNull().default(""),
+  constraints: jsonb().$type<QuestionInput["constraints"]>().notNull().default({}), useJobDescription: boolean("use_job_description").notNull().default(false),
+  revision: integer().notNull().default(1), createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(), updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [check("question_revision_positive", sql`${table.revision} > 0`), check("standalone_without_job_context", sql`${table.applicationId} IS NOT NULL OR NOT ${table.useJobDescription}`)]);
+export const approvedAnswers = pgTable("approved_answers", {
+  id: uuid().primaryKey(), questionId: uuid("question_id").notNull().references(() => applicationQuestions.id),
+  questionRevision: integer("question_revision").notNull(), questionText: text("question_text").notNull(), answer: text().notNull(),
+  constraints: jsonb().$type<QuestionInput["constraints"]>().notNull(), approvedAt: timestamp("approved_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export const applicationSubmissions = pgTable("application_submissions", {
+  id: uuid().primaryKey(), applicationId: uuid("application_id").notNull().references(() => applications.id),
+  content: jsonb().$type<SubmissionContent>().notNull(), submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useForm, useFieldArray, type UseFormReturn } from "react-hook-form";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useForm, useFieldArray, useWatch, type UseFormReturn } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, ArrowUp, ArrowDown, Trash2, FileText } from "lucide-react";
 import { masterResumeSchema, blankResume, type MasterResumeContent, type ResumeSection } from "@/features/content/schema";
 import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/api";
-import { useUnsaved } from "@/lib/use-unsaved";
+import { api } from "@/lib/api";
+import { useAutosave } from "@/lib/use-autosave";
+import { useAutosaveScope } from "@/lib/autosave-scope";
+import type { ApplicationView } from "@/server/applications/store";
 
 type Master = { revision: number; content: MasterResumeContent };
 type ResumeForm = UseFormReturn<MasterResumeContent>;
@@ -21,35 +23,33 @@ export function ResumeEditor() {
     {query.data && <MasterForm initial={query.data} />}
   </>;
 }
-function MasterForm({ initial }: { initial: Master }) {
-  const client = useQueryClient();
-  const [revision, setRevision] = useState(initial.revision);
-  const [error, setError] = useState("");
-  const [conflict, setConflict] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [saved, setSaved] = useState(false);
+export function MasterForm({ initial, applicationId }: { initial: Master; applicationId?: string }) {
+  const scope = useAutosaveScope();
+  const [reloadError, setReloadError] = useState("");
   const form = useForm<MasterResumeContent>({ defaultValues: initial.content ?? blankResume() });
   const sections = useFieldArray({ control: form.control, name: "sections", keyName: "formKey" });
-  useUnsaved(form.formState.isDirty);
-  async function save(content: MasterResumeContent) {
+  const values = useWatch({ control: form.control }) as MasterResumeContent;
+  const autosave = useAutosave(initial.content, initial.revision, values, async (content, expectedRevision) => {
     const result = masterResumeSchema.safeParse(content);
-    if (!result.success) {
-      setError(result.error.issues.map(i => `${i.path.join(".")}: ${i.message}`).join("; "));
-      return;
+    if (!result.success) throw new Error(result.error.issues.map(i => i.message).join("; "));
+    if (applicationId) {
+      const saved = await api<ApplicationView>(`/api/applications/${applicationId}/resume`, "PUT", { expectedRevision, content: result.data });
+      return { revision: saved.resumeRevision };
     }
-    setPending(true); setError(""); setSaved(false);
+    return api<Master>("/api/master-resume", "PUT", { expectedRevision, content: result.data });
+  });
+  async function reload() {
+    setReloadError("");
     try {
-      const master = await api<Master>("/api/master-resume", "PUT", { expectedRevision: revision, content: result.data });
-      setRevision(master.revision); form.reset(master.content); setSaved(true); setConflict(false);
-      client.setQueryData(["master-resume"], master);
-    } catch (error) { setError((error as Error).message); setConflict(error instanceof ApiError && error.code === "conflict"); }
-    finally { setPending(false); }
+      const master = applicationId ? await api<ApplicationView>(`/api/applications/${applicationId}`).then(row => ({ revision: row.resumeRevision, content: row.resumeDraft })) : await api<Master>("/api/master-resume");
+      autosave.reset(master.content, master.revision); form.reset(master.content);
+    } catch (error) { setReloadError((error as Error).message); }
   }
   const contact = (name: "name" | "email" | "phone" | "location" | "website", label: string, type = "text") => <label className="field"><span>{label}</span><input type={type} {...form.register(name)} /></label>;
-  return <form onSubmit={form.handleSubmit(save)}>
-    <div className="save-toolbar"><span role="status">{pending ? "Saving…" : form.formState.isDirty ? "Unsaved changes" : saved ? "Saved to your computer" : `Saved version · revision ${revision}`}</span><Button type="submit" disabled={pending}>Save master résumé</Button></div>
-    {error && <div role="alert" className="error-box">{error}{conflict && <Button variant="outline" onClick={async () => { const master = await api<Master>("/api/master-resume"); setRevision(master.revision); form.reset(master.content); setError(""); setConflict(false); }}>Load latest saved version</Button>}</div>}
-    <fieldset disabled={pending}>
+  return <form onSubmit={form.handleSubmit(() => { void (autosave.status === "error" ? autosave.retry() : autosave.save()); })}>
+    <div className="save-toolbar"><span role="status">{{ saved: "Saved to your computer", unsaved: "Unsaved changes", saving: "Saving…", error: "Save failed", conflict: "Save conflict" }[autosave.status]}</span><Button type="submit" disabled={autosave.status === "saving"}>{applicationId ? "Save résumé draft" : "Save master résumé"}</Button></div>
+    {(autosave.error || reloadError) && <div role="alert" className="error-box">{reloadError || autosave.error}{autosave.status === "conflict" ? <Button variant="outline" onClick={reload}>Load latest saved version</Button> : <Button variant="outline" onClick={() => void autosave.retry()}>Retry save</Button>}</div>}
+    <fieldset disabled={scope?.locked}>
       <section className="editor-panel"><div className="panel-heading"><h2>The essentials</h2><span className="muted">Contact details stay local.</span></div><div className="form-grid">{contact("name", "Full name")}{contact("email", "Email", "email")}{contact("phone", "Phone")}{contact("location", "Location")}{contact("website", "Website", "url")}</div><label className="field"><span>Professional summary</span><textarea rows={3} {...form.register("summary")} /></label></section>
       {sections.fields.map((section, index) => <SectionFields key={section.formKey} form={form} index={index} total={sections.fields.length} remove={() => { if (window.confirm("Remove this section and its items?")) sections.remove(index); }} move={direction => sections.move(index, index + direction)} />)}
       <Button variant="outline" onClick={() => sections.append({ id: crypto.randomUUID(), kind: "experience", title: "Experience", items: [] })}><Plus size={17} />Add section</Button>
